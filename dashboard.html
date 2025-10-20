@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لوحة المدرس - IYADSAYED</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="dashboard">
+  <main class="page">
+    <header class="topbar simple">
+      <div class="logo small">
+        <svg width="42" height="42" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="8" y="8" width="48" height="48" rx="8" fill="#0f172a"/>
+          <g transform="translate(16,16)" fill="none" stroke="#8b5cf6" stroke-width="2">
+            <path d="M8 0 C12 0 12 8 8 8 C4 8 4 0 8 0 Z" fill="#7c3aed" stroke="none"/>
+          </g>
+        </svg>
+        <div class="title"><h1>لوحة المدرس</h1><p class="subtitle">IYADSAYED Dashboard</p></div>
+      </div>
+      <nav class="nav">
+        <a href="index.html" class="btn small">صفحة الطلاب</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <div class="controls">
+        <button class="btn" onclick="generateCode()">🎲 توليد كود عشوائي</button>
+        <span class="current-code">الكود الحالي: <strong id="currentCode">----</strong></span>
+        <button class="btn danger" onclick="clearAttendance()">🗑️ مسح السجل</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="attendanceTable" class="table">
+          <thead><tr>
+            <th>#</th><th>الاسم</th><th>الرقم الجامعي</th><th>السكشن</th><th>المادة</th><th>التاريخ</th><th>الوقت</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="controls">
+        <button class="btn" onclick="exportExcel()">📗 تصدير Excel</button>
+        <button class="btn" onclick="exportPDF()">📕 تصدير PDF</button>
+      </div>
+    </section>
+
+    <footer class="footer">تمت البرمجة بواسطة <strong>IYADSAYED</strong></footer>
+  </main>
+
+<script>
+// Dashboard logic inline for simplicity
+const tableBody = document.querySelector("#attendanceTable tbody");
+let attendanceList = JSON.parse(localStorage.getItem("attendanceList")) || [];
+
+function renderTable() {
+  tableBody.innerHTML = "";
+  if (attendanceList.length === 0) {
+    tableBody.innerHTML = '<tr><td colspan="7">لا توجد بيانات حضور بعد</td></tr>';
+    return;
+  }
+  attendanceList.forEach((s,i)=>{
+    const row = document.createElement("tr");
+    row.innerHTML = `<td>${i+1}</td><td>${s.name}</td><td>${s.id}</td><td>${s.sectionNumber || '-'}</td><td>${s.subject}</td><td>${s.day}</td><td>${s.time}</td>`;
+    tableBody.appendChild(row);
+  });
+}
+
+function generateCode(){
+  const code = Math.floor(1000 + Math.random()*9000).toString();
+  localStorage.setItem("currentLectureCode", code);
+  document.getElementById("currentCode").textContent = code;
+  alert("✅ تم توليد كود جديد: " + code);
+}
+
+function clearAttendance(){
+  if(confirm("هل تريد مسح سجل الحضور بالكامل؟")) {
+    localStorage.removeItem("attendanceList");
+    attendanceList = [];
+    renderTable();
+  }
+}
+
+function exportExcel(){
+  const ws = XLSX.utils.json_to_sheet(attendanceList);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+  XLSX.writeFile(wb, "Attendance_IYADSAYED.xlsx");
+}
+
+async function exportPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:"pt", format:"a4"});
+  doc.text("سجل حضور الطلاب - IYADSAYED", 40, 40);
+  let y=70;
+  attendanceList.forEach((s,i)=>{
+    const line = `${i+1}. ${s.name} | ${s.id} | ${s.sectionNumber || '-'} | ${s.subject} | ${s.day} | ${s.time}`;
+    doc.text(line, 40, y);
+    y += 18;
+    if(y>760){ doc.addPage(); y=40; }
+  });
+  doc.save("Attendance_IYADSAYED.pdf");
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  const savedCode = localStorage.getItem("currentLectureCode");
+  if(savedCode) document.getElementById("currentCode").textContent = savedCode;
+  renderTable();
+});
+</script>
+</body>
+</html>

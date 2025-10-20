@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>نظام تسجيل الحضور - IYADSAYED</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="logo">
+        <!-- AI Brain + Chip Fusion SVG -->
+        <svg id="ai-logo" width="56" height="56" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="8" y="8" width="48" height="48" rx="8" fill="#0f172a"/>
+          <g transform="translate(16,16)" fill="none" stroke="#8b5cf6" stroke-width="2">
+            <path d="M8 0 C12 0 12 8 8 8 C4 8 4 0 8 0 Z" fill="#7c3aed" stroke="none"/>
+            <circle cx="16" cy="8" r="3" fill="#a78bfa" stroke="none"/>
+            <path d="M4 20 L28 20" stroke="#a78bfa"/>
+            <circle cx="8" cy="12" r="1.5" fill="#c4b5fd" stroke="none"/>
+            <circle cx="20" cy="12" r="1.5" fill="#c4b5fd" stroke="none"/>
+          </g>
+        </svg>
+        <div class="title">
+          <h1>نظام تسجيل الحضور</h1>
+          <p class="subtitle">IYADSAYED • Neural AI Edition</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="dashboard.html" class="btn small">لوحة المدرس</a>
+      </nav>
+    </header>
+
+    <section class="card glass">
+      <h2>سجل حضورك الآن</h2>
+      <p class="lead">أدخل بياناتك واختر المادة، ثم أدخل كود المحاضرة (٤ أرقام)</p>
+
+      <form id="attendanceForm" autocomplete="off">
+        <div class="row">
+          <label>الاسم الكامل</label>
+          <input id="studentName" type="text" placeholder="مثال: محمد أحمد" required>
+        </div>
+
+        <div class="row">
+          <label>الرقم الجامعي</label>
+          <input id="studentId" type="text" placeholder="مثال: 20201234" required>
+        </div>
+
+        <div class="row">
+          <label>نوع الحصة</label>
+          <select id="type" onchange="onTypeChange()" required>
+            <option value="">-- اختر --</option>
+            <option value="Lecture">محاضرة</option>
+            <option value="Section">سكشن</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label>اختر المادة</label>
+          <select id="subject" required>
+            <option value="">-- اختر --</option>
+          </select>
+        </div>
+
+        <div class="row" id="sectionRow" style="display:none;">
+          <label>رقم السكشن</label>
+          <select id="sectionNumber">
+            <option value="">-- اختر --</option>
+            <option value="1">سكشن 1</option>
+            <option value="2">سكشن 2</option>
+            <option value="3">سكشن 3</option>
+            <option value="4">سكشن 4</option>
+            <option value="5">سكشن 5</option>
+            <option value="6">سكشن 6</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label>كود المحاضرة (4 أرقام)</label>
+          <input id="lectureCode" inputmode="numeric" pattern="\d{4}" placeholder="مثال: 5829" required>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">تسجيل الحضور</button>
+          <button type="button" class="btn" onclick="fillSaved()">استخدام بياناتي المحفوظة</button>
+        </div>
+
+        <p id="message" class="message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <footer class="footer">تمت البرمجة بواسطة <strong>IYADSAYED</strong> — Neural AI Edition</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
